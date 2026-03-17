@@ -1,0 +1,26 @@
+# app.manifest.template
+loader.entrypoint = "file:{{ gramine.libos }}"
+libos.entrypoint = "/usr/bin/node"
+
+# Set the memory size for the enclave
+sgx.enclave_size = "512M"
+sgx.max_threads = 8
+
+# Allow the app to access the network to talk to Shelby/Aptos
+loader.env.LD_LIBRARY_PATH = "/lib:/usr/lib"
+loader.env.SHELBY_RPC_URL = { passthrough = true }
+
+# Trusted files (files that cannot be tampered with)
+fs.mounts = [
+  { path = "/lib", uri = "file:/lib" },
+  { path = "/app", uri = "file:/app" },
+  { path = "/etc", uri = "file:/etc" }
+]
+
+# Security: Only allow the enclave to write to specific log files
+sgx.trusted_files = [
+  "file:/usr/bin/node",
+  "file:/app/app.js",
+  "file:/app/processor.js",
+  "file:/app/node_modules/"
+]
